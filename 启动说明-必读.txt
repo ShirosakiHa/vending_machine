@@ -1,0 +1,42 @@
+================================================================================
+  无人售货机毕设 — 全自动一键启动说明
+================================================================================
+
+【你只需要】
+  双击  start-all.bat
+  结束   stop-all.bat  (会停 MySQL/EMQX/后端/前端相关端口进程)
+
+【本机仍需具备】(无法通过脚本代为「安装」)
+  - JDK 11+  (java -version)
+  - Node.js    (npm -v)
+  - MySQL: 安装版或便携版 (脚本会搜 Program Files 与 项目\tools\mysql )
+  - EMQX:   安装版或便携版 (脚本会搜 Program Files 与 项目\tools\emqx )
+
+【自动做了什么】
+  - 生成 config\mysql.local.env (默认 root/root)
+  - 尝试启动 MySQL 服务或静默启动 mysqld; 等 3306
+  - 首次或空库时导入 backend\...schema.sql; 已有数据则跳过 (避免每次删表)
+  - 自动把相同账号写入 backend\application.yml
+  - 尝试启动 EMQX 服务或 emqx.cmd start; 等 1883
+  - 用 backend\mvnw.cmd 启动 Spring Boot; 等 8080 + HTTP 接口
+  - 延迟 5 秒后 npm run dev; 等 5173; 打开浏览器
+
+【若报错】
+  - 看窗口里红字与时间戳
+  - 日志目录: 项目下 logs\  (MySQL/EMQX 静默启动输出)
+  - MySQL 连不上: 确认密码是否为 root; 否则只改 config\mysql.local.env
+  - 找不到 mysqld/emqx: 使用便携版并放到 tools\ 下, 或自行安装到 Program Files
+
+--------------------------------------------------------------------------------
+  手动启动兜底 (脚本失败时)
+--------------------------------------------------------------------------------
+  1) 启动 MySQL, 确保 3306
+  2) 启动 EMQX , 确保 1883 (浏览器 MQTT 还要 8083)
+  3) cd /d E:\vending_machine\backend
+     mvnw.cmd spring-boot:run
+  4) cd /d E:\vending_machine
+     npm run dev
+  5) 打开 http://localhost:5173
+  6) 接口自测 http://127.0.0.1:8080/api/product/list
+
+================================================================================
